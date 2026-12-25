@@ -4,18 +4,12 @@ load("@sgl//bazel:cross.bzl", "scala_library")
 load("@sgl//bazel:scala_opts.bzl", "SGL_SCALACOPTS")
 load("@sgl//bazel/sgl:defs.bzl", "sgl_core_library", "sgl_desktop_awt_app", "sgl_html5_app")
 
-scala_library(
-    name = "unfold",
-    srcs = ["shim/Unfold.scala"],
-)
-
 # The game: portable code, shared by the targets below. Stainless verifies the same files.
 sgl_core_library(
     name = "core",
     srcs = glob(["game/*.scala"]),
     include_default_modules = False,
     deps = [
-        ":unfold",
         "@sgl//verification:stainless-shim",
     ],
 )

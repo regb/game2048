@@ -5,7 +5,7 @@ module(name = "game2048")
 bazel_dep(name = "sgl.bzl", version = "0.0.0", repo_name = "sgl")
 git_override(
     module_name = "sgl.bzl",
-    commit = "144e157f68395c1649b8f0fa5eb8e6d22a0546dd",
+    commit = "f6e1a2deec1ca9bc3a7cb610a7f7a8f364ce06f4",
     remote = "https://github.com/regb/scala-game-library.git",
 )
 
