@@ -273,6 +273,19 @@ final case class Cell(row: Int, col: Int) {
       case Down => Cell(3 - col, row)
     }
   }.ensuring(res => res.turned(direction) == this)
+
+  /** Its place in `Cell.ofIndex`. */
+  def index: Int = {
+    row * 4 + col
+  }.ensuring(res => 0 <= res && res < Cell.Count && Cell.ofIndex(res) == this)
+
+  /** Whether going from here to the other cell is going in the direction, or staying. */
+  def goes(direction: Direction, to: Cell): Boolean = direction match {
+    case Left => to.row == row && to.col <= col
+    case Right => to.row == row && to.col >= col
+    case Up => to.col == col && to.row <= row
+    case Down => to.col == col && to.row >= row
+  }
 }
 
 object Cell {
@@ -416,6 +429,14 @@ final case class Board(r0: Line, r1: Line, r2: Line, r3: Line) {
     else if(skipped == 0) cell
     else free(index + 1, skipped - 1)
   }.ensuring(res => at(res) == 0)
+
+  /** The number of empty cells from a cell on, before another one. */
+  def freeBetween(index: Int, end: Int): Int = {
+    require(0 <= index && index <= end && end <= Cell.Count)
+    decreases(end - index)
+    if(index == end) 0
+    else freeBetween(index + 1, end) + (if(at(Cell.ofIndex(index)) == 0) 1 else 0)
+  }.ensuring(res => 0 <= res && res <= end - index)
 
   /** A new tile in an empty cell, chosen by `dice`. */
   @opaque
@@ -674,6 +695,38 @@ object Board {
     require(!board.isFull)
   }.ensuring(_ => board.freeFrom(0) > 0)
 
+  /** A new tile can go to every empty cell: each one has its own number. */
+  @ghostOnly @opaque
+  def freeReaches(board: Board, index: Int, cell: Cell): Unit = {
+    require(0 <= index && index <= cell.index && board.at(cell) == 0)
+    decreases(Cell.Count - index)
+    if(index < cell.index) freeReaches(board, index + 1, cell)
+  }.ensuring { _ =>
+    val skipped = board.freeBetween(index, cell.index)
+    skipped < board.freeFrom(index) && board.free(index, skipped) == cell
+  }
+
+  /** And each number has its own cell, so all of the empty cells are as likely. */
+  @ghostOnly @opaque
+  def freeIsUnique(board: Board, index: Int, skipped: Int): Unit = {
+    require(0 <= index && index < Cell.Count && 0 <= skipped && skipped < board.freeFrom(index))
+    decreases(Cell.Count - index)
+    val isFree = board.at(Cell.ofIndex(index)) == 0
+    if(!isFree) freeIsUnique(board, index + 1, skipped)
+    else if(skipped > 0) freeIsUnique(board, index + 1, skipped - 1)
+  }.ensuring { _ =>
+    val cell = board.free(index, skipped)
+    index <= cell.index && board.freeBetween(index, cell.index) == skipped
+  }
+
+  /** For each empty cell, there is a dice that puts the new tile in it, a 2 or a 4. */
+  @ghostOnly @opaque
+  def newTileReaches(board: Board, cell: Cell, kind: Int): Unit = {
+    require(board.at(cell) == 0 && !board.isFull)
+    freeReaches(board, 0, cell)
+    unfold(board.withNewTile(Dice(board.freeBetween(0, cell.index), kind)))
+  }.ensuring(_ => board.withNewTile(Dice(board.freeBetween(0, cell.index), kind)).cell == cell)
+
   @ghostOnly @opaque
   def updatedAdds(board: Board, cell: Cell, rank: Int): Unit = {
     require(Rank.isValid(rank) && rank != 0 && board.at(cell) == 0)
@@ -736,6 +789,13 @@ final case class Move(before: Board, direction: Direction, s0: Slide, s1: Slide,
 }
 
 object Move {
+  /** Tiles go in the direction of the move: rows go down, and columns to the right. */
+  @ghostOnly @opaque
+  def goesInDirection(board: Board, direction: Direction, cell: Cell): Unit = {
+    require(board.at(cell) != 0)
+    Board.turnedCell(board, direction, cell)
+  }.ensuring(_ => cell.goes(direction, board.slid(direction).to(cell)))
+
   /** What the animation shows is what the rules did. */
   @ghostOnly @opaque
   def goesToItsTile(board: Board, direction: Direction, cell: Cell): Unit = {
@@ -783,7 +843,8 @@ final case class Game(board: Board, score: Int, best: Int, goesOn: Boolean) {
       turn.move.after.at(turn.spawned) == 0 &&
       // The tiles only ever add up to the new ones.
       turn.after.board.points == board.points + Rank.points(dice.rank) &&
-      turn.after.score == score + turn.move.gained && turn.after.best >= best
+      turn.after.score == score + turn.move.gained &&
+      turn.after.best == (if(turn.after.score > best) turn.after.score else best)
     case None => phase != Playing || !board.canSlide(direction)
   })
 }

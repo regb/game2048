@@ -1,5 +1,6 @@
 package game2048
 
+import stainless.annotation.opaque
 import stainless.covcollection._
 import stainless.lang.StaticChecks._
 
@@ -22,12 +23,14 @@ final case class Session(game: Game, turn: Option[Turn], millis: Int) {
   def isAtRest: Boolean = turn.isEmpty || millis == Motion.TotalMillis
 
   /** Some milliseconds went by. */
+  @opaque
   def after(elapsed: Int): Session = {
     require(0 <= elapsed && elapsed <= Motion.TotalMillis)
     val total = millis + elapsed
     Session(game, turn, if(total > Motion.TotalMillis) Motion.TotalMillis else total)
-  }.ensuring(res => res.game == game && res.millis >= millis)
+  }.ensuring(res => res.game == game && res.game.best == game.best && res.millis >= millis)
 
+  @opaque
   def run(command: Command, first: Dice, second: Dice): Session = {
     command match {
       case SlideTo(direction) => game.play(direction, first) match {
@@ -41,18 +44,30 @@ final case class Session(game: Game, turn: Option[Turn], millis: Int) {
         case Playing => this
       }
     }
-  }.ensuring(res => res.game.best >= game.best)
+  }.ensuring(res =>
+    // The best score is that of this game, or of an earlier one
+    res.game.best == (if(res.game.score > game.best) res.game.score else game.best) &&
+    (command match {
+      case SlideTo(direction) => game.play(direction, first) match {
+        case Some(turn) => res.game == turn.after && res.turn == Some[Turn](turn) && res.millis == 0
+        case None => res == this
+      }
+      case NewGame => res.game.score == 0
+      case Next =>
+        if(game.phase == Won) res.game.board == game.board && res.game.score == game.score && res.game.phase != Won
+        else if(game.phase == Over) res.game.score == 0
+        else res == this
+    })
+  )
 }
 
 object Session {
+  /** Until the best score is read. */
+  final val Initial = start(Dice(0, 1), Dice(0, 1), 0)
+
+  @opaque
   def start(first: Dice, second: Dice, best: Int): Session = {
     require(best >= 0)
     Session(Game.start(first, second, best), None, 0)
-  }.ensuring(_.game.best == best)
-
-  /** What a touch or a click asks for. */
-  def pressed(layout: Layout, game: Game, x: Int, y: Int): Option[Command] =
-    if(layout.newGame.has(x, y)) Some(NewGame)
-    else if(game.phase != Playing && layout.messageButton.has(x, y)) Some(Next)
-    else None
+  }.ensuring(res => res.game.best == best && res.game.score == 0 && res.isAtRest)
 }

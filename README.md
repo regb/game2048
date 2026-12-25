@@ -31,11 +31,13 @@ The rules (`game/Rules.scala`):
   again. No hole is left between tiles.
 - The game is over exactly when no direction does anything.
 - After a move that does something there is always room for the new tile. It
-  goes to an empty cell, and changes no other one.
+  goes to an empty cell, and changes no other one. Every empty cell can get it,
+  each from a number of its own.
 - The sum of the tiles only grows by the new tile. The score grows by the tiles
-  that merged, and never overflows.
+  that merged, and never overflows. The best score is the highest one.
 - In the animation, each tile goes to a tile that shows it, or that it merged
-  into, and tiles never pass one another.
+  into, and tiles never pass one another. A move to the left goes to the left of
+  the screen, and so on.
 
 The drawing (`game/Layout.scala`, `game/View.scala`):
 
@@ -47,8 +49,13 @@ The drawing (`game/Layout.scala`, `game/View.scala`):
   header and of the buttons. No two kinds of tiles have the same color.
 - Everything that SGL requires of the calls to its canvas holds.
 
+The controls (`game/Controls.scala`): each key does what it should and no other
+one does it, a swipe goes the way that the finger went most, and a tap does what
+the button under it says.
+
 `game/App.scala`, which connects the game to the input and the save, is
-verified against the contracts of SGL.
+verified against the contracts of SGL. The best score on the screen is always
+the last one that was given to SGL to save, or read from it.
 
 ## What is trusted
 
@@ -72,6 +79,10 @@ sbt stainless-dotty/compile "export stainless-dotty/Runtime/dependencyClasspath"
 cd ../game2048    # this repository, next to stainless
 STAINLESS_HOME=../stainless ./verify.sh
 ```
+
+`./verify.sh --vacuity` checks that the proofs do not hold for nothing: false
+cannot be proved, in a few seconds each, at the end of any lemma or of the methods
+that draw or connect the game, as it could if contracts contradicted each other.
 
 The commit of SGL that it is verified against is the one in `MODULE.bazel`.
 

@@ -324,6 +324,26 @@ object Layout {
     Area.tilesAreApart(a, b)
     apartInPixels(layout, Area.tile(a), Area.tile(b))
   }.ensuring(_ => layout.tile(a).isApartFrom(layout.tile(b)))
+
+  /** A move to the left goes to the left of the screen, and so on: y goes down. */
+  @ghostOnly @opaque
+  def slidesOnScreen(layout: Layout, board: Board, direction: Direction, cell: Cell): Unit = {
+    require(board.at(cell) != 0)
+    Move.goesInDirection(board, direction, cell)
+    val from = Area.tile(cell)
+    val to = Area.tile(board.slid(direction).to(cell))
+    if(to.x <= from.x) pixelsKeepOrder(layout, to.x, from.x) else pixelsKeepOrder(layout, from.x, to.x)
+    if(to.y <= from.y) pixelsKeepOrder(layout, to.y, from.y) else pixelsKeepOrder(layout, from.y, to.y)
+  }.ensuring { _ =>
+    val from = layout.tile(cell)
+    val to = layout.tile(board.slid(direction).to(cell))
+    direction match {
+      case Left => to.x <= from.x && to.y == from.y
+      case Right => to.x >= from.x && to.y == from.y
+      case Up => to.y <= from.y && to.x == from.x
+      case Down => to.y >= from.y && to.x == from.x
+    }
+  }
 }
 
 /** How things move. Time is in milliseconds. */
@@ -389,11 +409,20 @@ object Gesture {
     else if(across >= along) Some(if(dx < 0) Left else Right)
     else Some(if(dy < 0) Up else Down)
   }.ensuring(_ match {
-    case Some(Left) => toX < fromX
-    case Some(Right) => toX > fromX
-    case Some(Up) => toY < fromY
-    case Some(Down) => toY > fromY
-    case None => true
+    case Some(direction) =>
+      // Long enough, and mostly in that direction
+      val dx = toX.toLong - fromX.toLong
+      val dy = toY.toLong - fromY.toLong
+      direction match {
+        case Left => -dx >= shortest && -dx >= dy && -dx >= -dy
+        case Right => dx >= shortest && dx >= dy && dx >= -dy
+        case Up => -dy >= shortest && -dy > dx && -dy > -dx
+        case Down => dy >= shortest && dy > dx && dy > -dx
+      }
+    case None =>
+      val dx = toX.toLong - fromX.toLong
+      val dy = toY.toLong - fromY.toLong
+      -shortest < dx && dx < shortest && -shortest < dy && dy < shortest
   })
 }
 

@@ -21,6 +21,7 @@ scala_test(
     scalacopts = SGL_SCALACOPTS,
     deps = [
         ":core",
+        "@sgl//core:sgl-core",
         "@sgl//verification:stainless-shim",
     ],
 )

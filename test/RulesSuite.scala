@@ -39,6 +39,31 @@ class RulesSuite extends AnyFunSuite {
     assert(Game(won, 0, 0, false).phase == Won && Game(won, 0, 0, true).phase == Over)
   }
 
+  test("a new tile can go to every empty cell") {
+    val start = board("2 . . .", ". 8 . .", "2 2 2 2", ". . . 4")
+    val cells = (0 until 16).map(Cell.ofIndex).filter(start.at(_) == 0)
+    assert(cells.indices.map(place => start.withNewTile(Dice(place, 0)).cell) == cells)
+    // The absolute value of this one is negative
+    assert(cells.contains(start.withNewTile(Dice(Int.MinValue, Int.MinValue)).cell))
+  }
+
+  test("the keys, the buttons and swipes") {
+    import sgl.Input.Keys
+    assert(Seq(Keys.Up, Keys.S, Keys.Left, Keys.D).map(Controls.pressed) == Seq(Up, Down, Left, Right).map(d => Some(SlideTo(d))))
+    assert(Controls.pressed(Keys.N) == Some(NewGame) && Controls.pressed(Keys.Enter) == Some(Next) && Controls.pressed(Keys.Q) == None)
+    val layout = Layout.fit(580, 720, sgl.Insets(0, 0, 0, 0)).get
+    val playing = Session.Initial.game
+    val over = Game(board("2 4 2 4", "4 2 4 2", "2 4 2 4", "4 2 4 2"), 0, 0, false)
+    def tap(game: Game, box: Box) = {
+      val (x, y) = (box.x + box.width / 2, box.y + box.height / 2)
+      Controls.released(layout, game, x, y, x + 1, y - 1)
+    }
+    assert(tap(playing, layout.newGame) == Some(NewGame) && tap(playing, layout.messageButton) == None)
+    assert(tap(over, layout.newGame) == Some(NewGame) && tap(over, layout.messageButton) == Some(Next))
+    assert(Controls.released(layout, playing, 300, 300, 200, 320) == Some(SlideTo(Left)))
+    assert(Controls.released(layout, playing, 300, 300, 310, 400) == Some(SlideTo(Down)))
+  }
+
   test("random games to their end") {
     val random = new java.util.Random(2048)
     def dice() = Dice(random.nextInt(), random.nextInt())
