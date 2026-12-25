@@ -1,0 +1,80 @@
+# 1024 + 1024 = 2048
+
+**[Play verified 2048 online](https://regb.github.io/game2048/)**
+
+[![A game in progress, with a tile of 128](docs/screenshot.png)](https://regb.github.io/game2048/)
+
+The game 2048 for the desktop and the browser, written in Scala with
+[SGL](https://github.com/regb/scala-game-library). Its rules, and much of its
+drawing, are proved with [Stainless](https://github.com/epfl-lara/stainless):
+the code that is verified is the code that runs.
+
+```bash
+bazel run //:desktop      # a window
+bazel run //:web          # then open http://localhost:8080
+bazel test //:game_test   # plays the rules, and random games to their end
+bazel test //:web_test    # plays the web build in Chrome, with the keys and by swiping
+```
+
+Arrow keys, WASD or a swipe move the tiles. N starts a new game, and Enter
+presses the button at the end of one.
+
+## What is proved
+
+The rules (`game/Rules.scala`):
+
+- A line slides as a player would say it: going from the side the tiles slide
+  to, two equal tiles that follow each other become one, which does not merge
+  again. No hole is left between tiles.
+- The game is over exactly when no direction does anything.
+- After a move that does something there is always room for the new tile. It
+  goes to an empty cell, and changes no other one.
+- The sum of the tiles only grows by the new tile. The score grows by the tiles
+  that merged, and never overflows.
+- In the animation, each tile goes to a tile that shows it, or that it merged
+  into, and tiles never pass one another.
+
+The drawing (`game/Layout.scala`, `game/View.scala`):
+
+- The whole layout is in the safe area of the window, whatever its size, and no
+  larger one fits. The title, the scores, the button and the board do not overlap.
+- Tiles stay on the board while they move, and at rest no two of them touch.
+- Every text is inside of its box, by the size that SGL measures. The number of
+  a tile differs enough in brightness from the tile, and so do the texts of the
+  header and of the buttons. No two kinds of tiles have the same color.
+- Everything that SGL requires of the calls to its canvas holds.
+
+`game/App.scala`, which connects the game to the input and the save, is
+verified against the contracts of SGL.
+
+## What is trusted
+
+That a backend respects the contracts of SGL (for the desktop one, that is
+proved in SGL's branch `sgl-verified`), and that a number is turned into the
+right text. The message at the end of a game is over the board, and its
+readability is not proved. Also, SGL's contracts do not say which pixels a call changes: it
+took a screenshot to see that `drawOval` takes the center of the oval.
+
+## Verifying it
+
+It needs a Stainless from the branch `sgl-verified` of <https://github.com/regb/stainless>,
+z3 and cvc5 on the PATH, and Java 21. All of it is proved with this commit:
+
+```bash
+git clone --recurse-submodules -b sgl-verified https://github.com/regb/stainless.git
+cd stainless
+git checkout f44d13817f0b5c7604edd6fc9d4ebe765be33b53 && git submodule update
+sbt stainless-dotty/compile
+cd ../game2048
+STAINLESS_HOME=../stainless ./verify.sh
+```
+
+The commit of SGL that it is verified against is the one in `MODULE.bazel`.
+
+## Origin
+
+The game started from `WIP/game2048` of [epfl-lara/bolts](https://github.com/epfl-lara/bolts/tree/ae6b0ec4e0628fc99c08b3b62f790a93a1bd0f64/WIP/game2048),
+which is in `original/`, under the Apache License 2.0 (`LICENSE`). There, 57 of
+58 conditions are proved, once a method that Stainless rejects is removed. Its
+contracts allow `2 2 2 _` to become `2 4 _ _` instead of `4 2 _ _`, and a tile to
+merge twice in a move, so the rules here are written anew.
