@@ -169,7 +169,7 @@ trait View {
   private def fill(canvas: Canvas, box: Box, corner: Int, shade: Shade): Unit = {
     require(corner >= 0)
     val color = paint(shade)
-    val half = if(box.width < box.height) box.width / 2 else box.height / 2
+    val half = box.width / 2
     val radius = if(corner < half) corner else half
     val d = 2 * radius
     canvas.drawRect((box.x + radius).toFloat, box.y.toFloat, (box.width - d).toFloat, box.height.toFloat, color)

@@ -141,7 +141,7 @@ final case class Layout(left: Int, top: Int, unit: Int) {
   def larger(cell: Cell): Box = {
     ghost(Layout.gapsAround(this, cell))
     val place = tile(cell)
-    val more = unit / 2
+    val more = (unit + 1) / 2
     Box(place.x - more, place.y - more, tileSize + 2 * more, tileSize + 2 * more)
   }.ensuring(res => board.contains(res) && res.width == res.height && isAround(cell, res))
 
@@ -401,8 +401,8 @@ object Gesture {
   /** The direction of a swipe, or None if it is too short to tell. */
   def swipe(fromX: Int, fromY: Int, toX: Int, toY: Int, shortest: Int): Option[Direction] = {
     require(shortest > 0)
-    val dx = toX.toLong - fromX.toLong
-    val dy = toY.toLong - fromY.toLong
+    val dx = toX - fromX
+    val dy = toY - fromY
     val across = if(dx < 0) -dx else dx
     val along = if(dy < 0) -dy else dy
     if(across < shortest && along < shortest) None
@@ -474,7 +474,7 @@ object Shade {
 
   def tileText(rank: Int): Shade = {
     require(1 <= rank && rank <= Rank.Max)
-    if(rank <= 2 || (7 <= rank && rank <= 11)) Dark else Light
+    if(rank <= 2 || (8 <= rank && rank <= 11)) Dark else Light
   }.ensuring(res => res.isReadableOn(tile(rank)))
 
   /** Two different tiles never look the same. */

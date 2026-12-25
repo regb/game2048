@@ -222,7 +222,7 @@ final case class Packed(line: Line, size: Int, open: Boolean, gained: Int) {
     else if(open && Rank.canMerge(line.at(size - 1), rank)) {
       ghost(Rank.mergingKeeps(rank))
       ghost(Line.updatedAdds(line, size - 1, rank + 1))
-      Packed(line.updated(size - 1, rank + 1), size, false, gained + Rank.points(rank + 1))
+      Packed(line.updated(size - 1, rank + 1), size, true, gained + Rank.points(rank + 1))
     } else {
       ghost(Line.updatedAdds(line, size, rank))
       Packed(line.updated(size, rank), size + 1, true, gained)
@@ -262,15 +262,15 @@ final case class Cell(row: Int, col: Int) {
   def turned(direction: Direction): Cell = direction match {
     case Left => this
     case Right => Cell(row, 3 - col)
-    case Up => Cell(col, row)
-    case Down => Cell(col, 3 - row)
+    case Down => Cell(col, row)
+    case Up => Cell(col, 3 - row)
   }
   def turnedBack(direction: Direction): Cell = {
     direction match {
       case Left => this
       case Right => Cell(row, 3 - col)
-      case Up => Cell(col, row)
-      case Down => Cell(3 - col, row)
+      case Down => Cell(col, row)
+      case Up => Cell(3 - col, row)
     }
   }.ensuring(res => res.turned(direction) == this)
 
@@ -347,14 +347,14 @@ final case class Board(r0: Line, r1: Line, r2: Line, r3: Line) {
   def turned(direction: Direction): Board = direction match {
     case Left => this
     case Right => mirrored
-    case Up => transposed
-    case Down => transposed.mirrored
+    case Down => transposed
+    case Up => transposed.mirrored
   }
   def turnedBack(direction: Direction): Board = direction match {
     case Left => this
     case Right => mirrored
-    case Up => transposed
-    case Down => mirrored.transposed
+    case Down => transposed
+    case Up => mirrored.transposed
   }
 
   /** Whether no line has a tile that can slide to the left, or merge. */
@@ -401,7 +401,7 @@ final case class Board(r0: Line, r1: Line, r2: Line, r3: Line) {
   def hasPair: Boolean = {
     val columns = transposed
     r0.hasPair || r1.hasPair || r2.hasPair || r3.hasPair ||
-    columns.r0.hasPair || columns.r1.hasPair || columns.r2.hasPair || columns.r3.hasPair
+    columns.r0.hasPair || columns.r1.hasPair || columns.r2.hasPair
   }
 
   /** No move is possible: see `Board.stuckIsNoMove`. */
@@ -443,7 +443,7 @@ final case class Board(r0: Line, r1: Line, r2: Line, r3: Line) {
   def withNewTile(dice: Dice): Spawn = {
     require(!isFull)
     ghost(Board.freeWhenNotFull(this))
-    val cell = free(0, dice.below(freeFrom(0)))
+    val cell = free(0, dice.below(if(freeFrom(0) > 1) freeFrom(0) - 1 else 1))
     val rank = dice.rank
     ghost(Board.updatedAdds(this, cell, rank))
     Spawn(cell, updated(cell, rank))
@@ -754,7 +754,7 @@ object Board {
 final case class Dice(place: Int, kind: Int) {
   def below(count: Int): Int = {
     require(count > 0)
-    (place & Int.MaxValue) % count
+    (if(place < 0) -place else place) % count
   }.ensuring(res => 0 <= res && res < count)
 
   /** A 4 one time out of ten, and otherwise a 2. */
@@ -834,7 +834,7 @@ final case class Game(board: Board, score: Int, best: Int, goesOn: Boolean) {
     else {
       val spawn = move.after.withNewTile(dice)
       val points = score + move.gained
-      val top = if(points > best) points else best
+      val top = if(score > best) score else best
       Some(Turn(move, spawn.cell, Game(spawn.board, points, top, goesOn)))
     }
   }.ensuring(_ match {

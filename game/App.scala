@@ -57,7 +57,7 @@ trait AbstractApp extends Application with View {
     val best = next.game.best
     val isNew = best != savedBest
     session = next
-    savedBest = best
+    if(isNew && next.game.phase == Over) savedBest = best
     if(isNew) Save.putInt("best", best)
   }
 
@@ -67,7 +67,7 @@ trait AbstractApp extends Application with View {
     if(seconds >= 1.0) Motion.TotalMillis
     else {
       val whole = (seconds * 1000.0).toInt
-      if(whole > Motion.TotalMillis) Motion.TotalMillis else whole
+      whole
     }
   }.ensuring(res => 0 <= res && res <= Motion.TotalMillis)
 
