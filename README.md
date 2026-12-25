@@ -51,9 +51,10 @@ verified against the contracts of SGL.
 
 That a backend respects the contracts of SGL (for the desktop and the browser,
 that is proved in SGL's branch `sgl-verified`, against a model of the Java and
-browser APIs they call), and that a number is turned into the right text. The message at the end of a game is over the board, and its
-readability is not proved. Also, SGL's contracts do not say which pixels a call changes: it
-took a screenshot to see that `drawOval` takes the center of the oval.
+browser APIs they call), and that a number is turned into the right text. The
+message at the end of a game is over the board, and its readability is not
+proved. Also, SGL's contracts do not say which pixels a call changes: it took a
+screenshot to see that `drawOval` takes the center of the oval.
 
 ## Verifying it
 
@@ -73,8 +74,8 @@ The commit of SGL that it is verified against is the one in `MODULE.bazel`.
 
 ## Origin
 
-The game started from `WIP/game2048` of [epfl-lara/bolts](https://github.com/epfl-lara/bolts/tree/ae6b0ec4e0628fc99c08b3b62f790a93a1bd0f64/WIP/game2048),
-which is in `original/`, under the Apache License 2.0 (`LICENSE`). There, 57 of
-58 conditions are proved, once a method that Stainless rejects is removed. Its
-contracts allow `2 2 2 _` to become `2 4 _ _` instead of `4 2 _ _`, and a tile to
-merge twice in a move, so the rules here are written anew.
+The game started from [`WIP/game2048`](https://github.com/epfl-lara/bolts/tree/ae6b0ec4e0628fc99c08b3b62f790a93a1bd0f64/WIP/game2048)
+of epfl-lara/bolts, which is under the Apache License 2.0. There, 57 of 58
+conditions are proved, once a method that Stainless rejects (`cells`) is removed.
+Its contracts allow `2 2 2 _` to become `2 4 _ _` instead of `4 2 _ _`, and a
+tile to merge twice in a move, so the rules here are written anew.
