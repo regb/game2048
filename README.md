@@ -49,9 +49,9 @@ verified against the contracts of SGL.
 
 ## What is trusted
 
-That a backend respects the contracts of SGL (for the desktop one, that is
-proved in SGL's branch `sgl-verified`), and that a number is turned into the
-right text. The message at the end of a game is over the board, and its
+That a backend respects the contracts of SGL (for the desktop and the browser,
+that is proved in SGL's branch `sgl-verified`, against a model of the Java and
+browser APIs they call), and that a number is turned into the right text. The message at the end of a game is over the board, and its
 readability is not proved. Also, SGL's contracts do not say which pixels a call changes: it
 took a screenshot to see that `drawOval` takes the center of the oval.
 
@@ -63,7 +63,7 @@ z3 and cvc5 on the PATH, and Java 21. All of it is proved with this commit:
 ```bash
 git clone --recurse-submodules -b sgl-verified https://github.com/regb/stainless.git
 cd stainless
-git checkout f44d13817f0b5c7604edd6fc9d4ebe765be33b53 && git submodule update
+git checkout 3064713d834669fce6d4904bca8cef8611aae251 && git submodule update
 sbt stainless-dotty/compile
 cd ../game2048
 STAINLESS_HOME=../stainless ./verify.sh
