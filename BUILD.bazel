@@ -31,17 +31,30 @@ scala_test(
     ],
 )
 
+scala_library(
+    name = "window_title",
+    srcs = ["desktop/WindowTitle.scala"],
+    deps = [
+        "@sgl//backends/desktop-awt:sgl-desktop-awt",
+        "@sgl//core:sgl-core",
+    ],
+)
+
 # bazel run //:desktop
 sgl_desktop_awt_app(
     name = "desktop",
     core_abstract_class = "game2048.AbstractApp",
+    extra_mixins = ["game2048.WindowTitle"],
     file_save = "game2048.save",
     frame_height = 720,
     frame_width = 580,
     main_class = "Main",
     package = "game2048",
     use_screen2d = False,
-    deps = [":core"],
+    deps = [
+        ":core",
+        ":window_title",
+    ],
 )
 
 # bazel run //:web, then open http://localhost:8080

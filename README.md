@@ -16,6 +16,9 @@ bazel test //:game_test   # plays the rules, and random games to their end
 bazel test //:web_test    # plays the web build in Chrome, with the keys and by swiping
 ```
 
+It needs [Bazelisk](https://github.com/bazelbuild/bazelisk) (as `bazel`) and a C
+compiler, such as the `build-essential` package of Ubuntu.
+
 Arrow keys, WASD or a swipe move the tiles. N starts a new game, and Enter
 presses the button at the end of one.
 
@@ -58,15 +61,15 @@ screenshot to see that `drawOval` takes the center of the oval.
 
 ## Verifying it
 
-It needs a Stainless from the branch `sgl-verified` of <https://github.com/regb/stainless>,
-z3 and cvc5 on the PATH, and Java 21. All of it is proved with this commit:
+Besides the above, it needs a Stainless from the branch `sgl-verified` of <https://github.com/regb/stainless>,
+sbt to build it, z3 and cvc5 on the PATH, and Java 21. All of it is proved with this commit:
 
 ```bash
 git clone --recurse-submodules -b sgl-verified https://github.com/regb/stainless.git
 cd stainless
 git checkout 3064713d834669fce6d4904bca8cef8611aae251 && git submodule update
-sbt stainless-dotty/compile
-cd ../game2048
+sbt stainless-dotty/compile "export stainless-dotty/Runtime/dependencyClasspath"
+cd ../game2048    # this repository, next to stainless
 STAINLESS_HOME=../stainless ./verify.sh
 ```
 
