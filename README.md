@@ -74,7 +74,7 @@ sbt to build it, z3 and cvc5 on the PATH, and Java 21. All of it is proved with 
 ```bash
 git clone --recurse-submodules -b sgl-verified https://github.com/regb/stainless.git
 cd stainless
-git checkout 7eccf3f361aff22278c67d5f58ffee9161dcb7b9 && git submodule update
+git checkout 6017505451a72860faf1c8bdb77b42f28624c329 && git submodule update
 sbt stainless-dotty/compile "export stainless-dotty/Runtime/dependencyClasspath"
 cd ../game2048    # this repository, next to stainless
 STAINLESS_HOME=../stainless ./verify.sh
