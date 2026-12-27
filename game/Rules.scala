@@ -786,6 +786,13 @@ final case class Move(before: Board, direction: Direction, s0: Slide, s1: Slide,
 
   /** Whether the tile of a cell became another one. */
   def merges(cell: Cell): Boolean = before.at(cell) != 0 && after.at(to(cell)) != before.at(cell)
+
+  /** Whether a tile, from a cell on, became another one in this cell. */
+  def mergesInto(cell: Cell, index: Int): Boolean = {
+    require(0 <= index && index <= Cell.Count)
+    decreases(Cell.Count - index)
+    index < Cell.Count && ((merges(Cell.ofIndex(index)) && to(Cell.ofIndex(index)) == cell) || mergesInto(cell, index + 1))
+  }
 }
 
 object Move {

@@ -203,7 +203,9 @@ object Layout {
       // No larger one fits
       (width - safeArea.left - safeArea.right < Columns * (layout.unit + 1) ||
         height - safeArea.top - safeArea.bottom < Rows * (layout.unit + 1))
-    case None => true
+    case None =>
+      !isValid(width, height, safeArea) ||
+      width - safeArea.left - safeArea.right < Columns || height - safeArea.top - safeArea.bottom < Rows
   })
 
   /** How many times the layout's width, or height, fits in some pixels. */

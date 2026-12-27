@@ -72,7 +72,7 @@ functions() { grep -oE 'def [a-zA-Z]+' "$1" | cut -c5- | paste -sd,; }
 # What is verified against contracts only has the name of its class too
 methods() { (echo init; functions "$2" | tr , '\n') | sed "s/^/$1#/" | paste -sd,; }
 
-rules=(game/Rules.scala game/Layout.scala game/Session.scala game/Controls.scala)
+rules=(game/Rules.scala game/Layout.scala game/Session.scala game/Controls.scala game/Scene.scala)
 rules_options=(--solvers=nativez3,smt-cvc5 --check-measures=true)
 # The native Z3 of the rules has no floating point, which the canvas uses
 view_options=(--solvers=smt-z3,smt-cvc5 --check-measures=true "--functions=$(functions game/View.scala)")

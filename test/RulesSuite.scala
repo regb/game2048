@@ -64,6 +64,27 @@ class RulesSuite extends AnyFunSuite {
     assert(Controls.released(layout, playing, 300, 300, 310, 400) == Some(SlideTo(Down)))
   }
 
+  test("a frame shows the board, also while the tiles move") {
+    val layout = Layout.fit(580, 720, sgl.Insets(0, 0, 0, 0)).get
+    val start = Game(board("2 2 . 4", ". . . .", "8 . . .", ". . . ."), 0, 7, false)
+    def tiles(session: Session) = Scene.items(Some(layout), session).collect { case Drawn(tile) => (tile.box, tile.number) }
+    def at(row: Int, col: Int) = layout.tile(Cell(row, col))
+    assert(tiles(Session(start, None, 0)) == List((at(0, 0), 2), (at(0, 1), 2), (at(0, 3), 4), (at(2, 0), 8)))
+    // The new tile is a 2 in the first empty cell
+    val moved = Session(start, None, 0).run(SlideTo(Left), Dice(0, 1), Dice(0, 1))
+    assert(tiles(moved) == tiles(Session(start, None, 0)))
+    val popping = tiles(moved.after(Motion.SlideMillis + 10))
+    assert(popping.map(_._2) == List(4, 4, 2, 8) && popping(0)._1.width > layout.tileSize && popping(1)._1 == at(0, 1))
+    assert(popping(2)._1.width < layout.tileSize)
+    val rest = moved.after(Motion.TotalMillis)
+    assert(tiles(rest) == List((at(0, 0), 4), (at(0, 1), 4), (at(0, 2), 2), (at(2, 0), 8)))
+    val numbers = Scene.items(Some(layout), rest).collect { case Label(_, Number(number), _, _) => number }
+    assert(numbers == List(4, 7))
+    val over = Session(Game(board("2 4 2 4", "4 2 4 2", "2 4 2 4", "4 2 4 2"), 0, 0, false), None, 0)
+    val shown = Scene.items(Some(layout), over)
+    assert(shown.lastIndexWhere(_.isInstanceOf[Drawn]) < shown.indexWhere(_.isInstanceOf[Veil]))
+  }
+
   test("random games to their end") {
     val random = new java.util.Random(2048)
     def dice() = Dice(random.nextInt(), random.nextInt())

@@ -39,10 +39,16 @@ The rules (`game/Rules.scala`):
   into, and tiles never pass one another. A move to the left goes to the left of
   the screen, and so on.
 
-The drawing (`game/Layout.scala`, `game/View.scala`):
+The drawing (`game/Layout.scala`, `game/Scene.scala`, `game/View.scala`):
 
+- A frame is a list of things to draw. Each tile of the board is in it with its
+  number, and there are as many tiles as on the board, also while they move. At
+  rest, there is one in each cell that has a tile, and none in the others.
+- The background comes first and then the tiles, and only the end of a game is
+  drawn over them. The score and the best score are written in their boxes.
 - The whole layout is in the safe area of the window, whatever its size, and no
-  larger one fits. The title, the scores, the button and the board do not overlap.
+  larger one fits. There is one as soon as the safe area has 39 by 49 pixels.
+  The title, the scores, the button and the board do not overlap.
 - Tiles stay on the board while they move, and at rest no two of them touch.
 - Every text is inside of its box, by the size that SGL measures. The number of
   a tile differs enough in brightness from the tile, and so do the texts of the
@@ -58,6 +64,9 @@ verified against the contracts of SGL. The best score on the screen is always
 the last one that was given to SGL to save, or read from it.
 
 ## What is trusted
+
+That `View` draws the list: it goes through it in a few lines, and what is proved
+of them is that each call is valid, not that there is one for each thing.
 
 That a backend respects the contracts of SGL (for the desktop and the browser,
 that is proved in SGL's branch `sgl-verified`, against a model of the Java and
