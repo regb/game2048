@@ -12,19 +12,15 @@ trait AbstractApp extends Application with View {
   private val random = new java.util.Random
   private def dice(): Dice = Dice(random.nextInt(), random.nextInt())
 
-  /** What `Save` has: whoever changes one changes the other. */
-  private var savedBest = 0
   private var session = Session.Initial
-  // The best score that is shown is always the saved one
-  require(savedBest == session.game.best)
+  // The best score that is shown has always been saved
+  require(session.game.best == 0 || AbstractSave.wasPutInt("best", session.game.best))
   // Where a finger or the mouse went down
   private var press: Option[(Int, Int)] = None
 
   override def create(): Unit = {
     val best = scala.math.max(0, Save.getIntOrElse("best", 0))
-    val start = Session.start(dice(), dice(), best)
-    savedBest = best
-    session = start
+    session = Session.start(dice(), dice(), best)
     Input.setInputProcessor(new PointerInputProcessor {
       override def keyDown(key: Input.Keys.Key): Boolean = {
         Controls.pressed(key) match {
@@ -55,10 +51,8 @@ trait AbstractApp extends Application with View {
   private def run(command: Command): Unit = {
     val next = session.run(command, dice(), dice())
     val best = next.game.best
-    val isNew = best != savedBest
+    if(best != session.game.best) Save.putInt("best", best)
     session = next
-    savedBest = best
-    if(isNew) Save.putInt("best", best)
   }
 
   /** A time between two frames in milliseconds, and no more than an animation takes. */

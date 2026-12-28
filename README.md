@@ -43,8 +43,8 @@ and a move to the left goes to the left of the screen.
 - A text that is drawn is inside of its box, and its color can be told from the one
   behind it, but for the message at the end of a game.
 
-**The rest** (`game/App.scala`): the best score on the screen is the one that was
-last saved or loaded. This class is only verified against the contracts of SGL and
+**The rest** (`game/App.scala`): the best score on the screen, unless it is 0, has been
+given to `Save` under the name `best`. This class is only verified against the contracts of SGL and
 of the game: not that it terminates, or throws no exception.
 
 All calls to SGL respect its contracts.
@@ -96,7 +96,7 @@ Stainless next to this repository:
 ```bash
 git clone --recurse-submodules -b sgl-verified https://github.com/regb/stainless.git
 cd stainless
-git checkout 6017505451a72860faf1c8bdb77b42f28624c329 && git submodule update
+git checkout d19ef9216168cd748fa03378b71f91f35fed9a51 && git submodule update
 sbt stainless-dotty/compile "export stainless-dotty/Runtime/dependencyClasspath"
 cd ../game2048
 STAINLESS_HOME=../stainless ./verify.sh             # a few minutes
