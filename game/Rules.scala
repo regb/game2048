@@ -754,7 +754,7 @@ object Board {
 final case class Dice(place: Int, kind: Int) {
   def below(count: Int): Int = {
     require(count > 0)
-    (place & Int.MaxValue) % count
+    (if(place < 0) -place else place) % count
   }.ensuring(res => 0 <= res && res < count)
 
   /** A 4 one time out of ten, and otherwise a 2. */
