@@ -476,7 +476,7 @@ object Shade {
 
   def tileText(rank: Int): Shade = {
     require(1 <= rank && rank <= Rank.Max)
-    if(rank <= 2 || (7 <= rank && rank <= 11)) Dark else Light
+    if(rank <= 2 || (8 <= rank && rank <= 11)) Dark else Light
   }.ensuring(res => res.isReadableOn(tile(rank)))
 
   /** Two different tiles never look the same. */
