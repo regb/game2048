@@ -403,8 +403,8 @@ object Gesture {
   /** The direction of a swipe, or None if it is too short to tell. */
   def swipe(fromX: Int, fromY: Int, toX: Int, toY: Int, shortest: Int): Option[Direction] = {
     require(shortest > 0)
-    val dx = toX.toLong - fromX.toLong
-    val dy = toY.toLong - fromY.toLong
+    val dx = toX - fromX
+    val dy = toY - fromY
     val across = if(dx < 0) -dx else dx
     val along = if(dy < 0) -dy else dy
     if(across < shortest && along < shortest) None
