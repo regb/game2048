@@ -222,7 +222,7 @@ final case class Packed(line: Line, size: Int, open: Boolean, gained: Int) {
     else if(open && Rank.canMerge(line.at(size - 1), rank)) {
       ghost(Rank.mergingKeeps(rank))
       ghost(Line.updatedAdds(line, size - 1, rank + 1))
-      Packed(line.updated(size - 1, rank + 1), size, false, gained + Rank.points(rank + 1))
+      Packed(line.updated(size - 1, rank + 1), size, true, gained + Rank.points(rank + 1))
     } else {
       ghost(Line.updatedAdds(line, size, rank))
       Packed(line.updated(size, rank), size + 1, true, gained)
