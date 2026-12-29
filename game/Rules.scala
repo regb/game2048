@@ -443,7 +443,7 @@ final case class Board(r0: Line, r1: Line, r2: Line, r3: Line) {
   def withNewTile(dice: Dice): Spawn = {
     require(!isFull)
     ghost(Board.freeWhenNotFull(this))
-    val cell = free(0, dice.below(freeFrom(0)))
+    val cell = free(0, dice.below(if(freeFrom(0) > 1) freeFrom(0) - 1 else 1))
     val rank = dice.rank
     ghost(Board.updatedAdds(this, cell, rank))
     Spawn(cell, updated(cell, rank))
