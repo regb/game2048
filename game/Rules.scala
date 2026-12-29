@@ -841,7 +841,7 @@ final case class Game(board: Board, score: Int, best: Int, goesOn: Boolean) {
     else {
       val spawn = move.after.withNewTile(dice)
       val points = score + move.gained
-      val top = if(points > best) points else best
+      val top = if(score > best) score else best
       Some(Turn(move, spawn.cell, Game(spawn.board, points, top, goesOn)))
     }
   }.ensuring(_ match {
