@@ -262,15 +262,15 @@ final case class Cell(row: Int, col: Int) {
   def turned(direction: Direction): Cell = direction match {
     case Left => this
     case Right => Cell(row, 3 - col)
-    case Up => Cell(col, row)
-    case Down => Cell(col, 3 - row)
+    case Down => Cell(col, row)
+    case Up => Cell(col, 3 - row)
   }
   def turnedBack(direction: Direction): Cell = {
     direction match {
       case Left => this
       case Right => Cell(row, 3 - col)
-      case Up => Cell(col, row)
-      case Down => Cell(3 - col, row)
+      case Down => Cell(col, row)
+      case Up => Cell(3 - col, row)
     }
   }.ensuring(res => res.turned(direction) == this)
 
@@ -347,14 +347,14 @@ final case class Board(r0: Line, r1: Line, r2: Line, r3: Line) {
   def turned(direction: Direction): Board = direction match {
     case Left => this
     case Right => mirrored
-    case Up => transposed
-    case Down => transposed.mirrored
+    case Down => transposed
+    case Up => transposed.mirrored
   }
   def turnedBack(direction: Direction): Board = direction match {
     case Left => this
     case Right => mirrored
-    case Up => transposed
-    case Down => mirrored.transposed
+    case Down => transposed
+    case Up => mirrored.transposed
   }
 
   /** Whether no line has a tile that can slide to the left, or merge. */
