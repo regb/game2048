@@ -141,7 +141,7 @@ final case class Layout(left: Int, top: Int, unit: Int) {
   def larger(cell: Cell): Box = {
     ghost(Layout.gapsAround(this, cell))
     val place = tile(cell)
-    val more = unit / 2
+    val more = (unit + 1) / 2
     Box(place.x - more, place.y - more, tileSize + 2 * more, tileSize + 2 * more)
   }.ensuring(res => board.contains(res) && res.width == res.height && isAround(cell, res))
 
