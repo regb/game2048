@@ -68,23 +68,23 @@ SGL and Stainless are not the main versions, but branches made for this:
 
 ## Bugs that Stainless catches
 
-Each branch adds one bug to the game, and its commit message has what Stainless
-says of it. The unit tests miss 8 of the 12.
+Each commit below adds one bug to the game, in a `bug/` branch of its own. Its
+message has what Stainless says of it. The unit tests miss 8 of the 12.
 
 | Bug | Found by the unit tests | Counterexample of Stainless |
 |---|---|---|
-| [The game is over although two tiles can still merge](https://github.com/regb/game2048/compare/master...bug/last-column) | no | a board |
-| [The length of a swipe overflows](https://github.com/regb/game2048/compare/master...bug/swipe-overflow) | no | a swipe |
-| [A tile that merged is one pixel too large](https://github.com/regb/game2048/compare/master...bug/tile-over-gap) | no | a layout |
-| [The number on the tile of 128 is too pale](https://github.com/regb/game2048/compare/master...bug/pale-128) | no | the tile |
-| [The corners of a wide box are too round](https://github.com/regb/game2048/compare/master...bug/round-corners) | no | a box |
-| [A long frame goes past the end of the animation](https://github.com/regb/game2048/compare/master...bug/long-frame) | no | a time |
-| [The best score is one move late](https://github.com/regb/game2048/compare/master...bug/best-is-late) | no | not proved |
-| [The saved best score is not kept up to date](https://github.com/regb/game2048/compare/master...bug/saved-later) | no | not proved |
-| [The absolute value of the smallest `Int` is negative](https://github.com/regb/game2048/compare/master...bug/abs-of-min) | yes | the number |
-| [The last empty cell never gets a new tile](https://github.com/regb/game2048/compare/master...bug/last-cell-never) | yes | a board and a cell |
-| [A tile merges twice in a move](https://github.com/regb/game2048/compare/master...bug/merge-twice) | yes | not proved |
-| [Up and down are swapped, everywhere](https://github.com/regb/game2048/compare/master...bug/up-is-down) | yes | not proved |
+| [The game is over although two tiles can still merge](https://github.com/regb/game2048/commit/43a52b5920e77a71f1e08a845b72d40ff8677d5c) | no | a board |
+| [The length of a swipe overflows](https://github.com/regb/game2048/commit/4ac2f443e41d2bb5ca0472847183a8a94e8074ea) | no | a swipe |
+| [A tile that merged is one pixel too large](https://github.com/regb/game2048/commit/c81f3c05be0d6e7dbc1496b9c56c8c3c681460bc) | no | a layout |
+| [The number on the tile of 128 is too pale](https://github.com/regb/game2048/commit/6a21a10965b199a64bc8e569de130405ed3e54e0) | no | the tile |
+| [The corners of a wide box are too round](https://github.com/regb/game2048/commit/d44c451f1383a5ff8bb7cc3b7c250179259ecf1a) | no | a box |
+| [A long frame goes past the end of the animation](https://github.com/regb/game2048/commit/64f2cb8730b67420b4031f012ba3b2ab618b7166) | no | a time |
+| [The best score is one move late](https://github.com/regb/game2048/commit/92064943bf7fe8c1355f88f6c7f5ba18f85ab33a) | no | not proved |
+| [The best score is only saved when the game is over](https://github.com/regb/game2048/commit/e8d2187aa956ff784a2477523a07d1e383a445b2) | no | not proved |
+| [The absolute value of the smallest `Int` is negative](https://github.com/regb/game2048/commit/6149c71f4dc740c5c48bd001c8d7bd97db898b98) | yes | the number |
+| [The last empty cell never gets a new tile](https://github.com/regb/game2048/commit/cd7bf96807cf6d345bab2242dc6604b3b7c82ce8) | yes | a board and a cell |
+| [A tile merges twice in a move](https://github.com/regb/game2048/commit/f4380e25889a38220b861a9f1300eeee5eb23575) | yes | not proved |
+| [Up and down are swapped, everywhere](https://github.com/regb/game2048/commit/03bc89e791a1513274010f0ef52e6911d674aa02) | yes | not proved |
 
 "Not proved" is a timeout, on a condition that is proved without the bug.
 
