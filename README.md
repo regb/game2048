@@ -43,14 +43,15 @@ and a move to the left goes to the left of the screen.
 - A text that is drawn is inside of its box, and its color can be told from the one
   behind it, but for the message at the end of a game.
 
-**The rest** (`game/App.scala`): the best score on the screen, unless it is 0, has been
-given to `Save` under the name `best`. This class is only verified against the contracts of SGL and
-of the game: not that it terminates, or throws no exception.
+**The rest** (`game/App.scala`): a best score on the screen has always been saved,
+unless it is 0.
 
 All calls to SGL respect its contracts.
 
 ## What is not proved
 
+- That `App` terminates and throws no exception: it is only verified against the
+  contracts of SGL and of the game.
 - That `View` draws all of the list: it goes through it in a few lines.
 - That a text is drawn: one that does not fit in any size is left out.
 - That a number is turned into the right text (`digits` in `game/View.scala`).
