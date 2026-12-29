@@ -401,7 +401,7 @@ final case class Board(r0: Line, r1: Line, r2: Line, r3: Line) {
   def hasPair: Boolean = {
     val columns = transposed
     r0.hasPair || r1.hasPair || r2.hasPair || r3.hasPair ||
-    columns.r0.hasPair || columns.r1.hasPair || columns.r2.hasPair || columns.r3.hasPair
+    columns.r0.hasPair || columns.r1.hasPair || columns.r2.hasPair
   }
 
   /** No move is possible: see `Board.stuckIsNoMove`. */
