@@ -51,7 +51,7 @@ trait AbstractApp extends Application with View {
   private def run(command: Command): Unit = {
     val next = session.run(command, dice(), dice())
     val best = next.game.best
-    if(best != session.game.best) Save.putInt("best", best)
+    if(next.game.phase == Over) Save.putInt("best", best)
     session = next
   }
 
